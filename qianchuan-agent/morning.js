@@ -24,7 +24,7 @@ function assess(s){
  else if(wait)pick=['证据不足','先补齐直播记录',live,'按 W01 和日期补齐直播场次、开播分钟和讲解记录。','直播运营','重查同日同款开播总时长。']
  else if(!filled)pick=['成交待回填','先查回填，暂缓预算调整',ad,'核对平台归因窗口、导出时间与字段映射，回填完成后重新导入。','投放运营','确认两期回填完整再比较 ROAS。']
  else if(!stock)pick=['当前库存为零','开播前，先确认补货时间',inventory,'核对 W01 到仓时间及可售量，无法按时补货则准备替代规格。','仓配与直播运营','复查次日可售量和直播缺货分钟。']
- else if(overlap)pick=['优先核查','先查白啤在直播时是否有货',live,'下一场开播前核对 W01 可售量，准备替代规格，再对照分时订单。','店铺与直播运营','次日复查直播缺货分钟与同档转化率。']
+ else if(overlap)pick=['优先核查','先查白啤在直播时是否有货',live,'开播前核对 W01 可售量，备好替代款。按讲解时段核对订单。','店铺与直播运营','次日对比缺货时长和同档转化率。']
  else if(rival<89)pick=['发现价差','先核实同款的实际到手价',price,'对齐相同规格、运费和领券条件，按相近流量时段验证转化变化，暂不跟价。','商品运营','对照同款到手价和支付转化率。']
  else if(market>5.6)pick=['落后类目','先查白啤在哪个渠道掉量',trend,'按直播、商品卡和广告分别对比同款访客与支付转化。','商品运营','复查同口径渠道的访客量与支付转化率。']
  else pick=['继续排查','先拆解白啤的支付转化',sales+' 已知证据不足以认定是缺货或竞品降价造成。','按同款、同时段核对流量来源和优惠券可用状态。','商品运营','跟踪白啤访客量与支付转化率。']
@@ -34,7 +34,23 @@ function assess(s){
   ['类目趋势',trend,(market>0?'+':'')+market+'%'],['同规格竞品',price,rival===89?'同价':'低 ¥'+(89-rival)]]
  return {badge,title,why,step,owner,review,facts,filled,conflict}
 }
-if(typeof module!=='undefined')module.exports={assess,initial,settings}
+function briefData(c){
+ const [headline,why]=({
+  '优先核查':['先核对白啤库存','直播 180 分钟，报表标记缺货 85 分钟。缺货对成交的影响仍需核实。'],
+  '时长冲突':['先核对直播场次','开播 40 分钟，报表却标记缺货 85 分钟。两表相差 45 分钟，暂缓缺货归因。'],
+  '证据不足':['先补齐开播时长','库存表标记直播缺货 85 分钟，缺少同款开播记录，暂时无法核实。'],
+  '成交待回填':['先查回填，暂缓调预算','广告消耗增长 23.8%，成交仍在回填。等数据完整后再比较投产。'],
+  '当前库存为零':['先确认白啤补货时间','白啤 W01 当前可售 0 件。库存快照无法说明上一场直播是否缺货。'],
+  '发现价差':['先核实白啤到手价',c.why],
+  '落后类目':['先查白啤的掉量渠道',c.why],
+  '继续排查':['先查白啤的支付转化','仅凭现有数据，无法将白啤成交下降归因于缺货或竞品降价。']
+ })[c.badge]||[c.title,c.why]
+ return {brand:'麦岸精酿（模拟）',date:'12 月 15 日 · 较上周同日',headline,why,
+  warning:!c.filled&&c.badge!=='成交待回填'?'广告成交待回填，暂缓调整预算。':null,
+  metrics:[['全店成交','+5.6%'],['广告投产',c.filled?'−24.6%':'待回填',!c.filled],['白啤成交','−36.2%',true]],
+  owner:c.owner,step:c.step,review:c.review,notes:c.facts,more:'查看数据与判断依据'}
+}
+if(typeof module!=='undefined')module.exports={assess,initial,settings,briefData}
 else{
 let state=initial(),current
 for(const [key,label,vals] of settings){
@@ -77,20 +93,7 @@ function render(key,label){
  el('print').setAttribute('aria-label','模拟经营小票，店铺成交上升 5.6%，'+(c.filled?'广告投产下降 24.6%':'成交待回填'))
 }
 el('reset').onclick=()=>{state=initial();el('chain').open=false;el('extra').open=false;render()}
-el('write').onclick=()=>{
- const c=current
- el('feedback').textContent='';el('task').hidden=true
- el('checklist').textContent=[c.owner+' · '+c.title,c.step,c.review].join('\n')
- el('draft').value=['麦岸精酿 · 12 月 15 日经营早会（模拟）',c.facts[0][1],c.facts[1][1],'',c.title,...c.facts.slice(2).map(t=>t[1]),'',c.owner+'负责。'+c.step,c.review,'当前线索不足以证明成交损失的原因。'].join('\n')
- el('brief').showModal()
-}
-el('todo').onclick=()=>{el('task').hidden=false;el('task').scrollIntoView({block:'nearest'})}
-async function copy(field){
- const n=el(field)
- try{await navigator.clipboard.writeText(n.value||n.textContent);el('feedback').textContent='已复制到剪贴板。'}
- catch{if(n.select)n.select();else{const r=document.createRange();r.selectNodeContents(n);getSelection().removeAllRanges();getSelection().addRange(r)}el('feedback').textContent='请用系统复制快捷键复制选中内容。'}
-}
-el('copy').onclick=()=>copy('draft');el('copyTask').onclick=()=>copy('checklist')
+el('write').onclick=()=>showMeetingBrief(briefData(current))
 el('rays').setAttribute('d',Array.from({length:36},(_,i)=>{
  const angle=i*Math.PI/18,rad=i%2?44:57
  return (i?'L':'M')+Math.cos(angle)*rad+' '+Math.sin(angle)*rad
