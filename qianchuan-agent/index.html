@@ -1,24 +1,106 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>千川投放复盘 · 罗皓予</title>
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="投放复盘 Agent，拆解点击成本、转化率与客单价对投产的贡献，并给出下一步核查建议。"><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#172f2b;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:998px;padding:27px 24px;margin:auto}
-header,nav,.bar,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{padding-bottom:18px;border-bottom:1px solid #dae4df}b,a{color:#00664d}a{font-weight:600;text-underline-offset:4px}small,footer,.muted,summary{color:#526d65;font-size:14px}h1{font-size:clamp(24px,4vw,34px);line-height:1.35;margin:24px 0 8px;letter-spacing:-.7px}p{margin:5px 0}nav{margin:18px 0 12px;justify-content:flex-start;gap:7px}button,input,select{font:inherit;border-radius:7px;background:white;border:1px solid #cddad5;color:inherit;padding:7px 11px}button,summary,select{cursor:pointer}button:hover,input:focus,select:focus{outline:2px solid #92c3b4}button[aria-pressed=true]{border-color:#168268;color:#03543f;background:#e4f3ed}section{background:white;border:1px solid #dce5e1;border-radius:14px;padding:20px 23px}input{width:100%;min-width:0;font-variant-numeric:tabular-nums}label{display:block}input[type=checkbox]{width:auto;accent-color:#00664d}#grid{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:8px 10px}#grid label span{display:block;font-size:13px;color:#425951;margin-bottom:4px}#grid label:nth-child(n+7) span{display:none}.bar{margin-top:15px}.primary{background:#00664d;color:white;font-weight:600;border:none;padding:9px 22px}.line{justify-content:flex-start}.ghost{border:0;color:#00664d;background:transparent}details{margin-top:12px}summary{color:#08684f}#answer{margin-top:14px;background:#e5f2ed;border:none;border-left:4px solid #11785d;border-radius:4px 12px 12px 4px}#answer.warn{background:#fff3e6;border-color:#be6323}h2{margin:4px 0 7px;font-size:22px;line-height:1.45}footer{margin:18px 0}#inline{color:#a04315;white-space:pre-line}table{width:100%;text-align:right;border-collapse:collapse}td,th{border-bottom:1px solid #cadfd6;padding:6px 1px}td:first-child,th:first-child{text-align:left}#file{max-width:350px;padding:4px}#src{font-size:13px;color:#526d65}.tag{font-size:13px;letter-spacing:.04em}#check{margin:12px 0 0}#guide{margin-left:auto}li{margin:7px 0} [hidden]{display:none!important}
-@media(max-width:720px){main{padding:16px 12px}section{padding:16px 13px}#grid{grid-template-columns:1fr 1fr 1fr}#grid label:nth-child(n+7) span{display:block}#grid label:nth-child(n+7){margin-top:10px}#grid label:nth-child(7){grid-column:1}#grid input{font-size:14px;padding:8px 4px}button{font-size:14px;padding:6px 8px}#guide{margin-left:0}.primary{width:100%;order:1}h2{font-size:20px}}
-</style><link rel="stylesheet" href="look.css">
-<main><header><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c5247"/><path d="M9 24V18 M17 24V12 M25 24V8" stroke="#90efc9" stroke-width="4" stroke-linecap="round"/><path d="M8 12L16 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg><strong>投放复盘 Agent</strong><small>罗皓予 · 个人作品</small></div><a href="cases.html">多表调查案例</a></header>
-<h1>投产比减半，先查哪一步？</h1>
-<p class="muted">切换三个千川模拟案例，看看同样的降幅为什么需要不同的处理。也可以用脱敏数据自测。</p>
-<nav><button data-i="0">点击变贵</button><button data-i="1">转化下降</button><button data-i="2">客单价下降</button><button data-i="3">成交待回填</button><button data-i="4" id="guide">用自己的数据</button></nav>
-<div id="desk"><section><div class="line" style="margin-bottom:13px"><select id="scope" aria-label="成交口径"><option value="ads">广告归因成交</option><option value="all">全域整体成交</option></select><small id="hint">同一计划、同一商品，每天一行。只填获准使用的脱敏汇总数。</small></div><div id="grid"></div>
-<div class="bar"><div class="line"><select id="status" aria-label="归因状态"><option value="complete">两天均已回填</option><option value="pending">本期回填中</option><option value="unknown">回填状态未知</option></select><button id="clear" class="ghost">清空</button></div><button id="submit" class="primary">分析这两天</button></div>
-<label id="check" hidden><input type="checkbox" id="confirm"> 同一店铺、商品和计划，两天的归因窗口和金额口径一致，已脱敏且允许使用。</label>
-<details id="load"><summary>用千川报表自测 · 查看字段与导入 CSV</summary>
-<p>在千川后台筛同一计划、同一商品的两个完整日期，按天汇总。只填汇总数或按模板整理两行。<a download href="ads.csv">下载 CSV 模板</a></p>
-<p class="muted">广告归因示例使用模板原表头。全域示例请用 <a download href="overall.csv">全域模板</a>，填整体展示次数、整体点击次数、整体消耗、整体成交订单数和整体成交金额。不要混入净成交金额、全店成交或素材明细。金额单位为元。商品和计划用代号，不含个人信息。支持 UTF-8 或 GB18030 编码。文件仅在浏览器内解析。</p>
-<input id="file" type="file" accept=".csv" aria-label="选择两日广告汇总 CSV"></details>
-<p id="inline" role="alert"></p></section>
-<section id="answer" aria-live="polite" hidden><div id="src"></div><h2 id="title"></h2><p id="why"></p><div id="chart"></div><p id="act"></p><details id="flow"><summary id="stepLabel">调查过程</summary><div id="steps"></div></details><details id="proof"><summary>核对计算公式与边界</summary><div id="details"></div></details><div class="question"><div id="asks"></div><div class="askline"><input id="ask" aria-label="继续追问" maxlength="120" placeholder="追问出价、人群、预算或转化"><button id="send" class="primary">追问</button></div><div id="reply" hidden></div></div></section>
-<section id="empty"><h2>用两天数据，复核一条计划</h2><p>在千川后台选定同一商品和计划，取两个完整日期，按天汇总。输入左侧指标，或用模板导入 CSV。</p><p>等两天的支付数据都回填后再比较。如尚未回填，选「本期回填中」，助手会先检查消耗和点击。</p><p>只用获准使用的脱敏汇总数，无需提供店铺账号。</p></section></div>
-<footer>罗皓予 · 个人项目　/　浏览器本地规则分析与限定范围追问，输入仅在当前页面处理。未接入千川后台，不执行调价。投产比按所选成交额 ÷ 消耗试算。</footer>
-</main><script src="inspect.js"></script><script src="app.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="罗皓予的电商经营早检 Agent。切换直播、库存、竞品和投放条件，检查判断依据，生成一份可交给同事的早会简报。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>早检 · 电商经营 Agent — 罗皓予</title>
+<link rel="stylesheet" href="morning.css"><link rel="stylesheet" href="type.css">
+</head>
+<body>
+<header class="mast wrap">
+<a class="word" href="./" aria-label="早检首页"><svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="currentColor" stroke-width="3.8"><path d="M1 29h38M20 1v7M6 7l5 5M34 7l-5 5M0 19l7 1m33-1-7 1"/><path fill="#ffda4d" d="M9 29a11 11 0 0 1 22 0Z"/></g></svg>早检<span class="dot">.</span></a>
+<nav><a href="#try">经营早检</a><a href="diagnose.html">投放试算</a><a href="cases.html">调查案例</a><a href="#design">设计与评测</a></nav>
+<span class="by">罗皓予<span> / </span>个人作品</span>
+</header>
+<main class="wrap">
+<section class="hero">
+<div class="intro">
+<div class="eyebrow"><i></i>电商经营 Agent<span> / </span>模拟店铺</div>
+<h1>成交涨了，<br><em>投产</em>怎么跌了？</h1>
+<p>早会前，把店铺、广告和直播数据放在一起看。<br class="wide">查清发生了什么，决定今天先做哪件事。</p>
+<div class="actions"><a href="#try" class="primary">开始早检</a><a class="under" href="diagnose.html">用我的数据试算</a></div>
+</div>
+<div class="art">
+<svg id="print" viewBox="0 0 480 390" role="img" aria-label="模拟经营小票，店铺成交上升 5.6%，广告投产下降 24.6%">
+<defs>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".78" fill="#141414"/></pattern>
+<pattern id="bars" width="29" height="20" patternUnits="userSpaceOnUse"><path fill="#161616" d="M0 0h2v20H0zM4 0h1v20H4zM8 0h4v20H8zM14 0h2v20h-2zM19 0h1v20h-1zM22 0h5v20h-5z"/></pattern>
+<linearGradient id="sheet" x2="0" y2="1"><stop stop-color="#dddcd8"/><stop offset=".12" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#efefed"/></linearGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<g transform="rotate(-8 245 206)">
+<path d="M107 90H347V316Q347 344 332 350H100Q114 323 107 290Z" fill="#171717" opacity=".19" filter="url(#soft)" transform="translate(12,15)"/>
+<rect x="73" y="37" rx="23" width="330" height="86" fill="#171717"/>
+<rect x="73" y="24" rx="22" width="330" height="86" stroke="#171717" stroke-width="3" fill="#f2f2ef"/>
+<rect x="90" y="57" rx="9" width="278" height="23" fill="#131313"/>
+<rect x="94" y="60" width="270" height="6" rx="3" fill="#555"/>
+<circle cx="384" cy="69" r="6" fill="#ffdb4b" stroke="#141414" stroke-width="2"/>
+<path d="M91 38h60" stroke="#bbb" stroke-width="3" stroke-linecap="round"/>
+<g id="slip">
+<path d="M107 71H351v233q1 33-14 46l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6q13-15 10-56Z" fill="url(#sheet)" stroke="#161616" stroke-linejoin="round" stroke-width="2.4"/>
+<g fill="#171717" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700">
+<text x="128" y="111" font-size="18" letter-spacing="1">麦岸精酿</text><text x="329" y="110" font-size="12" text-anchor="end" font-family="monospace">12 / 15</text>
+<path d="M127 125H332M127 273H332" stroke="#333" stroke-dasharray="4 4" stroke-width="1.6"/>
+<text x="128" y="150" font-size="13" letter-spacing="1">店铺成交额</text>
+<text x="128" y="188" font-size="39" letter-spacing="-2">+5.6%</text>
+<path d="M265 182l16-14 13 6 31-26m-17 0h17v17" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/>
+<text x="128" y="218" font-size="13" letter-spacing="1">广告投产比</text>
+<path d="M122 240l125-3-3 19-124 3z" fill="#ffdd66"/>
+<text id="paperValue" x="128" y="256" font-size="39" letter-spacing="-2">−24.6%</text>
+<path id="paperLine" d="M265 221l16 14 13-6 31 26m-17 0h17v-17" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/>
+<rect x="130" y="290" width="190" height="20" fill="url(#bars)"/>
+<text x="224" y="329" font-size="11" font-family="monospace" text-anchor="middle" letter-spacing="3">M O R N I N G</text>
+</g></g>
+</g>
+<path fill="none" stroke="#191919" stroke-width="3" stroke-linecap="round" d="M31 118l-18-7m25-7L24 86m29 10-4-15M375 319l16 11m-25 3 8 16"/>
+<g id="sun" transform="translate(375 202) rotate(12)">
+<path id="rays" fill="#ffdc53" stroke="#151515" stroke-width="2.5" stroke-linejoin="round"/>
+<g id="eyes" fill="#161616"><ellipse cx="-12" cy="-6" rx="4.2" ry="10"/><ellipse cx="12" cy="-6" rx="4.2" ry="10"/></g>
+<path d="M-17 12q17 22 34 0" stroke="#161616" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
+</section>
+<section id="try" class="block">
+<div class="sectionhead"><div><div class="kicker">麦岸精酿旗舰店　/　12 月 15 日 · 较上周同日</div><h2>今天先查什么？</h2></div>
+<button class="plain" id="reset">恢复示例</button></div>
+<div class="desk">
+<div class="conditions">
+<h3>换个条件试试</h3>
+<p class="sub">把开播时长改成 40 分钟，看看哪些判断需要撤回。</p>
+<div id="choices"></div><details id="extra"><summary>再看库存、类目与竞品</summary><div id="more"></div></details>
+</div>
+<div class="result" id="decision">
+<div class="status"><strong id="badge"></strong><span>W01 · 小麦白啤</span></div>
+<div aria-live="polite" aria-atomic="true"><h3 id="call"></h3><p id="why"></p><p id="delta"></p></div>
+<details id="chain"><summary>为什么这样判断？</summary><div id="facts"></div></details>
+<div class="actions"><button id="write" class="primary">生成早会简报</button><a href="cases.html#stock" class="under">对照两次调查</a></div>
+</div></div>
+<p class="caption">模拟数据，浏览器内按规则重算。历史成交保持不变。</p>
+</section>
+<section id="design" class="block">
+<h2>从一次访谈<br>到产品设计</h2>
+<div class="notes">
+<details><summary>为什么从早会前的半小时开始？</summary>
+<p>我访谈了一位做过啤酒品牌抖店运营的朋友。每天上班先看抖店，再看百应直播和千川投放，最耗时的是整理数据。受访者把投产放在成交之前，所以首页先讲两者为什么可能背离，再给一条可执行的建议。</p>
+<p>这是一次访谈得出的需求。下一步要让更多运营用同一组脱敏报表分别完成手工早检和辅助早检，记录耗时、误判和需要返工的地方。</p></details>
+<details><summary>为什么不能直接说缺货导致成交下降？</summary>
+<p>库存表记录的是缺货时长，直播表提供开播时长。两张表先对齐日期、场次和商品，再检查重叠分钟是否可能成立。即使数字不冲突，也需要看讲解时段、可售状态和分时订单。</p>
+<p>投产只比较同一归因口径，直播成交不能直接加到广告支付金额上。遇到首投没有历史基数，单独展示首投表现。</p><a href="cases.html#new">看新计划案例</a></details>
+<details><summary>一次错误判断，怎么变成评测用例？</summary>
+<p>早期本地版即使只开播 40 分钟，也把重叠缺货 85 分钟标成已核实。修正后，用同一商品分别测试开播 0、40、85、180 分钟和缺少时长的情况。前两种提示冲突，中间边界及更长时段只说明时长允许，缺数据则要求补证。</p>
+<p>本地版另有一组工具选择测试，最后新增的 20 个手写问题初测选对 17 个，修正后同题复测 20 个。它衡量选工具的表现，不能代表真实商家使用效果。公开版提供规则试算与调查回放，本机版另有千问辅助匹配、历史查询和任务复查。</p></details>
+</div>
+</section>
+<footer>罗皓予 · 电商经营早检 Agent<a href="diagnose.html">千川投放复盘</a></footer>
+</main>
+<dialog id="brief"><form method="dialog"><button aria-label="关闭" class="close">×</button></form>
+<h2>早会简报</h2><p class="sub">可编辑后复制到飞书或钉钉。内容仅在本页处理。</p>
+<textarea id="draft" aria-label="早会简报内容" rows="11"></textarea>
+<div class="actions"><button class="primary" id="copy">复制简报</button><button class="plain" id="todo">生成待办草稿</button></div>
+<div id="task" hidden><h3>待办草稿</h3><p id="checklist"></p><button class="plain" id="copyTask">复制待办</button></div>
+<div role="status" id="feedback"></div></dialog>
+<script src="morning.js"></script></body></html>
