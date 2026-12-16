@@ -11,9 +11,9 @@
 <link rel="stylesheet" href="brief.css">
 </head>
 <body>
-<header class="mast wrap">
+<header id="try" class="mast wrap">
 <a class="word" href="./" aria-label="早检首页"><svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="currentColor" stroke-width="3.8"><path d="M1 29h38M20 1v7M6 7l5 5M34 7l-5 5M0 19l7 1m33-1-7 1"/><path fill="#ffda4d" d="M9 29a11 11 0 0 1 22 0Z"/></g></svg>早检<span class="dot">.</span></a>
-<nav><a href="#try">经营早检</a><a href="diagnose.html">投放试算</a><a href="cases.html">调查案例</a><a href="#design">设计与评测</a></nav>
+<nav><a href="#check">经营早检</a><a href="diagnose.html">投放试算</a><a href="cases.html">调查案例</a><a href="#design">设计与评测</a></nav>
 <span class="by">罗皓予<span> / </span>个人作品</span>
 </header>
 <main class="wrap">
@@ -22,7 +22,7 @@
 <div class="eyebrow"><i></i>电商经营 Agent<span> / </span>模拟店铺</div>
 <h1>成交涨了，<br><em>投产</em>怎么跌了？</h1>
 <p>早会前，把店铺、广告和直播数据放在一起看。<br class="wide">查清发生了什么，决定今天先做哪件事。</p>
-<div class="actions"><a href="#try" class="primary">开始早检</a><a class="under" href="diagnose.html">用我的数据试算</a></div>
+<div class="actions"><a href="#check" class="primary">开始早检</a><a class="under" href="diagnose.html">用我的数据试算</a></div>
 </div>
 <div class="art">
 <svg id="print" viewBox="0 0 480 390" role="img" aria-label="模拟经营小票，店铺成交上升 5.6%，广告投产下降 24.6%">
@@ -64,9 +64,15 @@
 </g>
 </svg>
 </div>
+<a class="next-section" href="#check" aria-label="向下查看今天先查什么">
+<svg width="32" height="40" viewBox="0 0 32 40" fill="none" aria-hidden="true">
+<circle cx="16" cy="14" r="8" fill="#ffda4d"/>
+<path d="M16 7v24m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</a>
 </section>
-<section id="try" class="block">
-<div class="sectionhead"><div><div class="kicker">麦岸精酿旗舰店　/　12 月 15 日 · 较上周同日</div><h2>今天先查什么？</h2></div>
+<section id="check" class="block" aria-labelledby="check-title">
+<div class="sectionhead"><div><div class="kicker">麦岸精酿旗舰店　/　12 月 15 日 · 较上周同日</div><h2 id="check-title">今天先查什么？</h2></div>
 <button class="plain" id="reset">恢复示例</button></div>
 <div class="desk">
 <div class="conditions">
@@ -96,7 +102,7 @@
 <p>本地版另有一组工具选择测试，最后新增的 20 个手写问题初测选对 17 个，修正后同题复测 20 个。它衡量选工具的表现，不能代表真实商家使用效果。公开版提供规则试算与调查回放，本机版另有千问辅助匹配、历史查询和任务复查。</p></details>
 </div>
 </section>
-<footer>罗皓予 · 电商经营早检 Agent<a href="diagnose.html">千川投放复盘</a></footer>
+<footer>罗皓予 · 电商经营早检 Agent<a href="https://github.com/Saman-max/zaojian-agent">GitHub 源码</a><a href="diagnose.html">千川投放复盘</a></footer>
 </main>
 <dialog id="brief"></dialog>
 <script src="brief.js"></script><script src="morning.js"></script></body></html>
